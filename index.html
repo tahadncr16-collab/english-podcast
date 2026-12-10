@@ -296,17 +296,13 @@
   </main>
 
   <script>
-    // =========================================================================
-    // YENİ BÖLÜM EKLEMEK İÇİN: Aşağıdaki EPISODES listesinin başına veya sonuna
-    // yeni bir obje eklemen yeterli. "transcript" içine düz metni yapıştır.
-    // =========================================================================
     const EPISODES = [
       {
         id: "ep-01",
         number: "Episode 01",
         level: "Medium (A2–B1)",
         duration: "16:44",
-        youtubeId: "nU3s54Prm_0", // <-- YouTube video linkindeki v= sonrası ID'yi buraya yaz
+        youtubeId: "nU3s54Prm_0",
         title: "5 Weird Tricks Your Brain Plays on You",
         summary: "A natural everyday conversation about why you can't tickle yourself, the Doorway Effect, why your voice sounds strange on recordings, hypnic jerks, and phantom phone vibrations.",
         vocab: [
@@ -321,10 +317,6 @@
 Host A: Have you ever walked into the kitchen, opened the fridge, and completely forgotten why you went in there?
 Host B: Literally every single day. It feels like my brain just deleted the last ten seconds of my life.
 Host A: Well, there is actually a name for that. Scientists call it the Doorway Effect, and today we are talking about five funny little tricks your brain plays on you every day.
-
-// Buraya NotebookLM'den aldığın tam diyalog metnini satır satır yapıştırabilirsin.
-// Satır başında "Host A:" veya "Host B:" (ya da "Speaker 1:" / "Speaker 2:") yazarsa renkli ayrılır;
-// düz paragraf yapıştırırsan da otomatik olarak temiz kartlar halinde gösterilir.
         `.trim()
       }
     ];
@@ -376,14 +368,19 @@ Host A: Well, there is actually a name for that. Scientists call it the Doorway 
       }).join("") || `<p style="color:var(--muted)">No matching lines found.</p>`;
     }
 
-    function loadEpisode(index) {
+    function loadEpisode(index, updateUrl = false) {
       currentEp = EPISODES[index];
+      selectEl.value = index;
       document.getElementById("epNumber").textContent = currentEp.number;
       document.getElementById("epLevel").textContent = `Level: ${currentEp.level}`;
       document.getElementById("epDuration").textContent = currentEp.duration;
       document.getElementById("epTitle").textContent = currentEp.title;
       document.getElementById("epSummary").textContent = currentEp.summary;
       document.getElementById("ytPlayer").src = `https://www.youtube.com/embed/${currentEp.youtubeId}`;
+
+      if (updateUrl) {
+        history.replaceState(null, "", `?ep=${encodeURIComponent(currentEp.id)}`);
+      }
 
       vocabEl.innerHTML = currentEp.vocab.map(v => `
         <div class="vocab-card">
@@ -396,7 +393,7 @@ Host A: Well, there is actually a name for that. Scientists call it the Doorway 
       renderTranscript();
     }
 
-    selectEl.addEventListener("change", e => loadEpisode(Number(e.target.value)));
+    selectEl.addEventListener("change", e => loadEpisode(Number(e.target.value), true));
     searchEl.addEventListener("input", e => renderTranscript(e.target.value));
 
     document.getElementById("fontUp").addEventListener("click", () => {
@@ -415,7 +412,10 @@ Host A: Well, there is actually a name for that. Scientists call it the Doorway 
       setTimeout(() => e.target.textContent = "Copy Full Text", 1500);
     });
 
-    loadEpisode(0);
+    const params = new URLSearchParams(window.location.search);
+    const epParam = params.get("ep");
+    const foundIdx = EPISODES.findIndex(e => e.id === epParam);
+    loadEpisode(foundIdx >= 0 ? foundIdx : 0, false);
   </script>
 </body>
 </html>
